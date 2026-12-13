@@ -41,6 +41,10 @@
           "settings": {
             "share_label": "Share"
           }
+        },
+        "personnalisation": {
+          "type": "personnalisation",
+          "settings": {}
         }
       },
       "block_order": [
@@ -49,6 +53,7 @@
         "price",
         "variant_picker",
         "quantity_selector",
+        "personnalisation",
         "buy_buttons",
         "description",
         "share"

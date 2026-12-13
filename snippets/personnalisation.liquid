@@ -2,9 +2,14 @@
   Formulaire de personnalisation (toise à tuiles / frise).
   Les champs sont envoyés avec la commande sous forme de propriétés de ligne,
   lues ensuite par le script de production (generer.py). Garder les mêmes noms.
-  Paramètres : block, product_form_id
+  Paramètres : block, product_form_id. Le modèle est déduit du SKU (TOISE-… ou FRISE-…) ;
+  rien ne s'affiche pour les autres produits.
 {% endcomment %}
-{%- assign modele = block.settings.modele -%}
+{%- assign sku = product.selected_or_first_available_variant.sku | upcase -%}
+{%- if sku contains 'TOISE' -%}{%- assign modele = 'toise' -%}
+{%- elsif sku contains 'FRISE' -%}{%- assign modele = 'frise' -%}
+{%- else -%}{%- assign modele = '' -%}{%- endif -%}
+{%- if modele != '' -%}
 <div class="perso" data-modele="{{ modele }}" {{ block.shopify_attributes }}>
   <h3 class="perso__titre">Personnalisez votre {% if modele == 'toise' %}toise{% else %}frise{% endif %}</h3>
 
@@ -106,3 +111,4 @@
     else { ajouter(); ajouter(); }
   })();
 </script>
+{%- endif -%}
