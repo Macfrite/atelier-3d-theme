@@ -1,0 +1,108 @@
+{% comment %}
+  Formulaire de personnalisation (toise à tuiles / frise).
+  Les champs sont envoyés avec la commande sous forme de propriétés de ligne,
+  lues ensuite par le script de production (generer.py). Garder les mêmes noms.
+  Paramètres : block, product_form_id
+{% endcomment %}
+{%- assign modele = block.settings.modele -%}
+<div class="perso" data-modele="{{ modele }}" {{ block.shopify_attributes }}>
+  <h3 class="perso__titre">Personnalisez votre {% if modele == 'toise' %}toise{% else %}frise{% endif %}</h3>
+
+  <label class="perso__label" for="perso-prenom-{{ block.id }}">Prénom</label>
+  <input class="perso__champ" id="perso-prenom-{{ block.id }}" type="text" maxlength="12" required
+    name="properties[Prénom]" form="{{ product_form_id }}" autocomplete="off" placeholder="Louise">
+
+  <label class="perso__label" for="perso-couleurs-{{ block.id }}">Couleurs</label>
+  <select class="perso__champ" id="perso-couleurs-{{ block.id }}" name="properties[Couleurs]" form="{{ product_form_id }}">
+    <option>Arc-en-ciel pastel</option>
+    <option>Sauge et pêche</option>
+    <option>Douceur</option>
+  </select>
+
+  {%- if modele == 'toise' -%}
+    <label class="perso__label" for="perso-debut-{{ block.id }}">Première graduation</label>
+    <select class="perso__champ" id="perso-debut-{{ block.id }}" name="properties[Première graduation (cm)]" form="{{ product_form_id }}">
+      <option value="50" selected>50 cm (de 50 à 149 cm, idéal dès la naissance)</option>
+      <option value="60">60 cm (de 60 à 159 cm)</option>
+      <option value="70">70 cm (de 70 à 169 cm)</option>
+    </select>
+    <p class="perso__aide">Les tuiles marquent un moment : un texte court et la taille ce jour-là. Vous pourrez en commander d'autres plus tard.</p>
+    <div class="perso__lignes" data-lignes>
+      <div class="perso__ligne-modele" hidden>
+        <input class="perso__champ" type="text" maxlength="11" placeholder="6 mois" aria-label="Texte de la tuile" data-k="texte">
+        <input class="perso__champ perso__cm" type="number" min="40" max="170" step="1" placeholder="67" aria-label="Taille en cm" data-k="cm">
+        <select class="perso__champ" aria-label="Forme" data-k="forme">
+          <option value="nuage">Nuage</option><option value="bulle">Bulle</option>
+          <option value="coeur">Cœur</option><option value="etoile">Étoile</option>
+        </select>
+        <button type="button" class="perso__suppr" aria-label="Retirer cette tuile">×</button>
+      </div>
+    </div>
+    <button type="button" class="perso__ajout" data-ajout>+ Ajouter une tuile</button>
+    <input type="hidden" name="properties[Tuiles]" form="{{ product_form_id }}" data-sortie>
+  {%- else -%}
+    <label class="perso__label" for="perso-sous-titre-{{ block.id }}">Sous-titre (facultatif)</label>
+    <input class="perso__champ" id="perso-sous-titre-{{ block.id }}" type="text" maxlength="30"
+      name="properties[Sous-titre]" form="{{ product_form_id }}" placeholder="née le 3 mars 2024">
+    <p class="perso__aide">De 2 à 6 étapes : l'année et un texte court.</p>
+    <div class="perso__lignes" data-lignes>
+      <div class="perso__ligne-modele" hidden>
+        <input class="perso__champ perso__cm" type="text" maxlength="4" placeholder="2025" aria-label="Année" data-k="annee">
+        <input class="perso__champ" type="text" maxlength="18" placeholder="Premiers pas" aria-label="Étape" data-k="texte">
+        <button type="button" class="perso__suppr" aria-label="Retirer cette étape">×</button>
+      </div>
+    </div>
+    <button type="button" class="perso__ajout" data-ajout data-max="6">+ Ajouter une étape</button>
+    <input type="hidden" name="properties[Jalons]" form="{{ product_form_id }}" data-sortie>
+  {%- endif -%}
+  <p class="perso__aide">Après votre commande, vous recevez un aperçu à valider avant l'impression.</p>
+</div>
+
+<style>
+  .perso { display: grid; gap: .5rem; margin: 1.5rem 0; padding: 1.25rem; border-radius: 1.2rem; background: rgba(var(--color-foreground), .04); }
+  .perso__titre { margin: 0 0 .25rem; }
+  .perso__label { font-size: 1.4rem; margin-top: .5rem; }
+  .perso__champ { font: inherit; font-size: 1.6rem; padding: .7rem .9rem; border: 1px solid rgba(var(--color-foreground), .25); border-radius: .8rem; background: rgb(var(--color-background)); color: rgb(var(--color-foreground)); min-width: 0; }
+  .perso__aide { font-size: 1.3rem; margin: .25rem 0; opacity: .75; }
+  .perso__lignes { display: grid; gap: .5rem; }
+  .perso__ligne { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr) 2.8rem; gap: .5rem; align-items: center; }
+  .perso[data-modele="frise"] .perso__ligne { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) 2.8rem; }
+  .perso__suppr, .perso__ajout { font: inherit; cursor: pointer; border: 0; border-radius: .8rem; min-height: 4.4rem; background: rgba(var(--color-foreground), .08); color: rgb(var(--color-foreground)); }
+  .perso__ajout { justify-self: start; padding: 0 1.2rem; }
+  .perso__ajout[disabled] { opacity: .4; cursor: default; }
+</style>
+
+<script>
+  (() => {
+    const racine = document.currentScript.previousElementSibling.previousElementSibling;
+    const modele = racine.dataset.modele;
+    const lignes = racine.querySelector('[data-lignes]');
+    const gabarit = lignes.querySelector('.perso__ligne-modele');
+    const ajout = racine.querySelector('[data-ajout]');
+    const sortie = racine.querySelector('[data-sortie]');
+    const max = Number(ajout.dataset.max || 12);
+    const propre = (v) => String(v).replace(/[|\n\r]/g, ' ').trim();
+
+    function serialiser() {
+      const rangs = [...lignes.querySelectorAll('.perso__ligne')].map((l) => {
+        const v = (k) => propre(l.querySelector(`[data-k="${k}"]`).value);
+        return modele === 'toise'
+          ? (v('texte') && v('cm') ? `${v('texte')} | ${v('cm')} | ${v('forme')}` : '')
+          : (v('annee') && v('texte') ? `${v('annee')} | ${v('texte')}` : '');
+      }).filter(Boolean);
+      sortie.value = rangs.join('\n');
+      ajout.disabled = lignes.querySelectorAll('.perso__ligne').length >= max;
+    }
+    function ajouter(valeurs = {}) {
+      const l = gabarit.cloneNode(true);
+      l.hidden = false; l.className = 'perso__ligne';
+      for (const [k, v] of Object.entries(valeurs)) l.querySelector(`[data-k="${k}"]`).value = v;
+      l.querySelector('.perso__suppr').addEventListener('click', () => { l.remove(); serialiser(); });
+      l.addEventListener('input', serialiser);
+      lignes.appendChild(l); serialiser();
+    }
+    ajout.addEventListener('click', () => ajouter());
+    if (modele === 'toise') { ajouter({ forme: 'nuage' }); }
+    else { ajouter(); ajouter(); }
+  })();
+</script>
